@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lover - Justine Edition</title>
+    <style>
+        /* Minimalist Lover Aesthetic */
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #ffd1dc 0%, #e6e6fa 50%, #b0e0e6 100%);
+            background-size: 300% 300%;
+            animation: dreamySky 20s ease infinite;
+            color: #555;
+            font-family: 'Helvetica Neue', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        @keyframes dreamySky {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            z-index: 5;
+        }
+
+        h1 {
+            font-family: "Georgia", "Palatino Linotype", serif;
+            font-style: italic;
+            font-size: 42px;
+            font-weight: 400;
+            letter-spacing: 2px;
+            margin: 0 0 8px 0;
+            color: #fff;
+            text-shadow: 0 4px 15px rgba(255, 105, 180, 0.3);
+        }
+
+        p.subtitle {
+            font-size: 13px;
+            font-weight: 300;
+            letter-spacing: 1px;
+            margin: 0;
+            color: rgba(0, 0, 0, 0.6);
+            background: rgba(255, 255, 255, 0.3);
+            padding: 8px 20px;
+            border-radius: 30px;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        #game-container {
+            position: relative;
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.05);
+        }
+
+        canvas {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 16px;
+            display: block;
+        }
+
+        .glass-modal {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 16px;
+            z-index: 20;
+            opacity: 1;
+            transition: opacity 0.5s ease;
+        }
+
+        .btn-primary {
+            background: #fff;
+            border: none;
+            padding: 12px 35px;
+            font-size: 14px;
+            letter-spacing: 2px;
+            font-family: inherit;
+            font-weight: 600;
+            color: #ff8da1;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(255, 141, 161, 0.2);
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(255, 141, 161, 0.3);
+        }
+
+        .btn-primary:disabled {
+            color: #aaa;
+            box-shadow: none;
+            cursor: wait;
+        }
+
+        /* Coffee Toast Pop-up */
+        #toast-msg {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.9);
+            color: #d81b60;
+            padding: 10px 25px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: bold;
+            box-shadow: 0 8px 20px rgba(216, 27, 96, 0.2);
+            display: none;
+            z-index: 15;
+            opacity: 1;
+            transition: opacity 0.5s ease;
+            pointer-events: none;
+            backdrop-filter: blur(5px);
+        }
+
+        /* Multistep Win Modal */
+        #win-modal {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            color: #444;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            width: 80%;
+            max-width: 450px;
+            text-align: center;
+            z-index: 10;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        /* Step 1: Envelope */
+        #view-envelope {
+            display: block;
+        }
+        .envelope-icon {
+            font-size: 80px;
+            margin: 0;
+            animation: pulse 2s infinite ease-in-out;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* Step 2: Picture */
+        #view-picture {
+            display: none;
+        }
+        .polaroid {
+            background: white;
+            padding: 10px 10px 40px 10px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            border-radius: 4px;
+            max-width: 100%;
+            margin: 0 auto;
+            transform: rotate(-3deg);
+            transition: transform 0.3s ease;
+        }
+        .polaroid:hover {
+            transform: rotate(0deg) scale(1.02);
+        }
+        .polaroid img {
+            width: 100%;
+            height: auto;
+            border-radius: 2px;
+            background: #eee; 
+            min-height: 200px; 
+            object-fit: cover;
+        }
+        .polaroid p {
+            font-family: 'Brush Script MT', cursive;
+            font-size: 22px;
+            color: #ff8da1;
+            margin: 10px 0 0 0;
+            text-align: center;
+        }
+
+        /* Step 3: Letter */
+        #view-letter {
+            display: none;
+            text-align: left;
+        }
+        #view-letter h2 {
+            font-family: "Georgia", serif;
+            font-style: italic;
+            color: #ff8da1;
+            text-align: center;
+            font-size: 28px;
+            margin-top: 0;
+            font-weight: normal;
+        }
+        #view-letter p {
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 16px;
+            color: #555;
+        }
+        #view-letter p strong {
+            color: #ff8da1;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music" loop>
+        <source src="daylight.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="header">
+        <h1>Lover</h1>
+        <p class="subtitle">TAP / SPACEBAR TO JUMP &nbsp;•&nbsp; COLLECT 13 FAVES &nbsp;•&nbsp; AVOID ALLERGIES</p>
+    </div>
+
+    <div id="game-container">
+        
+        <div id="start-screen" class="glass-modal">
+            <h2 style="font-family: 'Georgia', serif; font-style: italic; font-weight: normal; color: #ff8da1; margin-bottom: 5px; font-size: 24px;">Hi baby, u ready?</h2>
+            <button id="start-btn" class="btn-primary">LOADING SPRITE...</button>
+        </div>
+
+        <canvas id="gameCanvas" width="800" height="400"></canvas>
+
+        <!-- Coffee Alert Pop-up -->
+        <div id="toast-msg"></div>
+        
+        <!-- Win Modal Container -->
+        <div id="win-modal">
+            
+            <!-- Step 1: Envelope View -->
+            <div id="view-envelope">
+                <p class="envelope-icon">💌</p>
+                <h2 style="font-family: 'Georgia', serif; font-style: italic; font-weight: normal; color: #ff8da1;">You have mail...</h2>
+                <button id="btn-open-mail" class="btn-primary">OPEN</button>
+            </div>
+
+            <!-- Step 2: Picture View -->
+            <div id="view-picture">
+                <div class="polaroid">
+                    <img src="our_picture.jpg" alt="Us" onerror="this.onerror=null; this.src=''; this.alt='(Picture of Us missing - save it as our_picture.jpg)';">
+                    <p>Happy 2nd Monthsary</p>
+                </div>
+                <button id="btn-read-letter" class="btn-primary">READ LETTER</button>
+            </div>
+
+            <!-- Step 3: Letter View -->
+            <div id="view-letter">
+                <h2>You win, loser.</h2>
+                <p><strong>Strange, ‘di ba?</strong></p>
+                <p>Na sa haba ng pila sa LRT, sa bawat pakikipag-agawan ng upuan at siksikan sa tren, ay nagagawa ko pa ring i-romanticize ang rush hour?</p>
+                <p>Sa tingin ko, napakaromantic. Kung sa iba, layunin na nilang makauwi upang makapagpahinga, makatulog, o makita ang kanilang pamilya, sa akin naman ay baliktad.</p>
+                <p>Ang nakakapagod na rush hour ay nagiging mabagal, sa kadahilanang kasama ko na mismo sa tren ang aking pahinga at inuuwian.</p>
+                <p>Kung dumating man ang araw, sa alas dos ng hapon, na magbukas ang bawat pinto ng tren at wala ka doon, pipiliin kong hindi sumakay at manatili na lamang sa estasyon.</p>
+                  <p>Our train leaves at two, <i>I love</i>. A phrase left hanging on the platform, waiting for <i>You</i> to step aboard and make it whole.</p>
+                <p style="text-align: right; margin-top: 20px;"><strong>Your Baby</strong></p>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const startScreen = document.getElementById('start-screen');
+        const startBtn = document.getElementById('start-btn');
+        const bgMusic = document.getElementById('bg-music');
+        const toastMsg = document.getElementById('toast-msg');
+
+        // Modal Views
+        const winModal = document.getElementById('win-modal');
+        const viewEnvelope = document.getElementById('view-envelope');
+        const viewPicture = document.getElementById('view-picture');
+        const viewLetter = document.getElementById('view-letter');
+
+        // Buttons for Modal
+        const btnOpenMail = document.getElementById('btn-open-mail');
+        const btnReadLetter = document.getElementById('btn-read-letter');
+
+        // Toast Message Logic
+        let toastTimeout;
+        function showToast(text) {
+            toastMsg.innerText = text;
+            toastMsg.style.display = 'block';
+            toastMsg.style.opacity = '1';
+            
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toastMsg.style.opacity = '0';
+                setTimeout(() => { toastMsg.style.display = 'none'; }, 500);
+            }, 2000);
+        }
+
+        // Modal Navigation Logic
+        btnOpenMail.addEventListener('click', () => {
+            playSound('open');
+            viewEnvelope.style.display = 'none';
+            viewPicture.style.display = 'block';
+        });
+
+        btnReadLetter.addEventListener('click', () => {
+            playSound('open');
+            viewPicture.style.display = 'none';
+            viewLetter.style.display = 'block';
+        });
+
+        // AUDIO SYNTHESIZER FOR SOUND EFFECTS
+        let audioCtx;
+        
+        function playSound(type) {
+            if (!audioCtx) return; 
+            
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            const now = audioCtx.currentTime;
+            
+            if (type === 'jump') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(300, now);
+                osc.frequency.exponentialRampToValueAtTime(600, now + 0.15);
+                gainNode.gain.setValueAtTime(0.3, now); 
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+                osc.start(now);
+                osc.stop(now + 0.15);
+            } else if (type === 'collect') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(800, now);
+                osc.frequency.exponentialRampToValueAtTime(1200, now + 0.1);
+                gainNode.gain.setValueAtTime(0.2, now); 
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                osc.start(now);
+                osc.stop(now + 0.1);
+            } else if (type === 'bad') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(200, now);
+                osc.frequency.exponentialRampToValueAtTime(100, now + 0.2);
+                gainNode.gain.setValueAtTime(0.25, now); 
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+                osc.start(now);
+                osc.stop(now + 0.2);
+            } else if (type === 'open') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, now);
+                osc.frequency.exponentialRampToValueAtTime(800, now + 0.1);
+                osc.frequency.exponentialRampToValueAtTime(1200, now + 0.2);
+                gainNode.gain.setValueAtTime(0, now);
+                gainNode.gain.linearRampToValueAtTime(0.3, now + 0.05);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            }
+        }
+
+        // CUSTOM IMAGE LOADING
+        const playerSprite = new Image();
+        playerSprite.src = 'justine_custom_sprite.png';
+
+        let imageLoaded = false;
+        startBtn.disabled = true;
+
+        playerSprite.onload = () => {
+            imageLoaded = true;
+            startBtn.innerHTML = "STEP INTO THE DAYLIGHT";
+            startBtn.disabled = false;
+        };
+
+        playerSprite.onerror = () => {
+            console.log("Sprite not found! Falling back to emoji.");
+            imageLoaded = false;
+            startBtn.innerHTML = "STEP INTO THE DAYLIGHT";
+            startBtn.disabled = false; 
+        };
+
+        setTimeout(() => {
+            if(startBtn.disabled) {
+                startBtn.innerHTML = "STEP INTO THE DAYLIGHT";
+                startBtn.disabled = false;
+            }
+        }, 1500);
+
+        // Game Variables
+        let frames = 0;
+        let score = 0;
+        let gameActive = false;
+        const targetScore = 13; 
+
+        // Player Object
+        const player = {
+            x: 50,
+            y: 300,
+            width: 50, 
+            height: 50,
+            velocityY: 0,
+            gravity: 0.5,
+            jumpPower: -11,
+            grounded: false,
+            draw() {
+                if (imageLoaded) {
+                    ctx.drawImage(playerSprite, this.x, this.y, this.width, this.height);
+                } else {
+                    ctx.font = "40px Arial";
+                    ctx.fillText("🏃🏻‍♂️", this.x, this.y + 35);
+                }
+            },
+            update() {
+                this.velocityY += this.gravity;
+                this.y += this.velocityY;
+
+                if (this.y >= 300) {
+                    this.y = 300;
+                    this.velocityY = 0;
+                    this.grounded = true;
+                } else {
+                    this.grounded = false;
+                }
+            },
+            jump() {
+                if (this.grounded) {
+                    this.velocityY = this.jumpPower;
+                    playSound('jump'); 
+                }
+            }
+        };
+
+        const entities = [];
+        // UPDATED: Added Cat to Faves, Added Fish to Bads
+        const faves = ["💋", "🍵", "🌷", "🐈"]; 
+        const bads = ["🍤", "☕", "🐟"];  
+
+        function spawnEntity() {
+            if (frames % 100 === 0) { 
+                let isBad = Math.random() < 0.4; 
+                let emojiList = isBad ? bads : faves;
+                let emoji = emojiList[Math.floor(Math.random() * emojiList.length)];
+                
+                let yPos = Math.random() < 0.5 ? 310 : 210; 
+
+                entities.push({
+                    x: canvas.width,
+                    y: yPos,
+                    width: 30,
+                    height: 30,
+                    speed: 3.5 + (score * 0.1), 
+                    emoji: emoji,
+                    isBad: isBad,
+                    collected: false
+                });
+            }
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && gameActive) {
+                e.preventDefault(); 
+                player.jump();
+            }
+        });
+        window.addEventListener('touchstart', () => { if(gameActive) player.jump(); });
+        window.addEventListener('mousedown', () => { if(gameActive) player.jump(); });
+
+        function drawBackground() {
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.6)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(0, 350);
+            ctx.lineTo(canvas.width, 350);
+            ctx.stroke();
+        }
+
+        function drawScore() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+            ctx.font = '14px "Helvetica Neue", sans-serif';
+            ctx.letterSpacing = "2px";
+            ctx.fillText(`FAVES: ${score} / ${targetScore}`, 20, 35);
+        }
+
+        function winGame() {
+            gameActive = false;
+            viewEnvelope.style.display = 'block';
+            viewPicture.style.display = 'none';
+            viewLetter.style.display = 'none';
+            
+            winModal.style.display = 'block';
+        }
+
+        function loop() {
+            if (!gameActive) return;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            drawBackground();
+            player.update();
+            player.draw();
+            spawnEntity();
+            drawScore();
+
+            for (let i = 0; i < entities.length; i++) {
+                let ent = entities[i];
+                ent.x -= ent.speed;
+                
+                if (!ent.collected) {
+                    ctx.font = "30px Arial";
+                    ctx.fillText(ent.emoji, ent.x, ent.y + 25);
+                }
+
+                if (
+                    !ent.collected &&
+                    player.x < ent.x + ent.width &&
+                    player.x + player.width > ent.x &&
+                    player.y < ent.y + ent.height &&
+                    player.y + player.height > ent.y
+                ) {
+                    ent.collected = true;
+                    if (ent.isBad) {
+                        playSound('bad'); 
+                        score = Math.max(0, score - 1); 
+                        ctx.fillStyle = "rgba(255, 105, 180, 0.1)"; 
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                        // TRIGGERS TOAST IF COFFEE IS CAUGHT
+                        if (ent.emoji === "☕") {
+                            showToast("'wag po masyado sa caffeine :(");
+                        }
+
+                    } else {
+                        playSound('collect'); 
+                        score++;
+                        if (score >= targetScore) {
+                            winGame();
+                        }
+                    }
+                }
+            }
+
+            while (entities.length > 0 && entities[0].x < -50) {
+                entities.shift();
+            }
+
+            frames++;
+            requestAnimationFrame(loop);
+        }
+
+        startBtn.addEventListener('click', () => {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            
+            startScreen.style.opacity = '0';
+            setTimeout(() => {
+                startScreen.style.display = 'none';
+                gameActive = true;
+                bgMusic.volume = 1.0; 
+                bgMusic.play().catch(e => console.log("Audio requires user interaction first."));
+                loop();
+            }, 500); 
+        });
+
+    </script>
+</body>
+</html>
